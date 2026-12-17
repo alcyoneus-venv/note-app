@@ -21,7 +21,7 @@ export const GDRIVE_EMBED_URL = ""
 export const SOCIALS = {
 	instagram: "https://instagram.com/m.mobius_",
 	github: "https://github.com/frezy-acestate",
-	steam: "https://steamcommunity.com/id/messages_three/",
+	steam: "https://steamcommunity.com/id/stonebindercuffs/",
 	email: `mailto:${CONTACT_EMAIL}`,
 }
 
@@ -50,7 +50,7 @@ export type GithubAccount = (typeof GITHUB_ACCOUNTS)[number]
 export const GITHUB_USER = GITHUB_ACCOUNTS[0].username
 
 // Steam vanity name resolved against the Steam community ID.
-export const STEAM_VANITY = "messages_three"
+export const STEAM_VANITY = "stonebindercuffs"
 
 // Featured games showcased on the Games page with achievement progress.
 export const STEAM_FEATURED_GAMES = [
