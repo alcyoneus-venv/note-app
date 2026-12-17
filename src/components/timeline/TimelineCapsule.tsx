@@ -1,15 +1,17 @@
 import {
+	BookOpen,
 	Code2,
 	Database,
 	Film,
-	GraduationCap,
 	Globe,
-	Sparkles,
+	GraduationCap,
 	type LucideIcon,
+	Sparkles,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const ICONS: Record<string, LucideIcon> = {
+	book: BookOpen,
 	graduation: GraduationCap,
 	code: Code2,
 	database: Database,
@@ -18,16 +20,16 @@ const ICONS: Record<string, LucideIcon> = {
 	sparkles: Sparkles,
 }
 
-export type CapsuleTone = "sky" | "sky-deep"
+export type CapsuleTone = "gold" | "gold-deep"
 
 const TONES: Record<CapsuleTone, { pill: string; icon: string }> = {
-	sky: {
-		pill: "bg-gradient-to-r from-sky-blue to-sky-blue-light",
-		icon: "bg-white/20",
+	gold: {
+		pill: "bg-gradient-to-r from-loom-gold-light via-loom-gold to-loom-gold-light",
+		icon: "bg-loom-on-gold/10",
 	},
-	"sky-deep": {
-		pill: "bg-gradient-to-r from-sky-blue-dark to-sky-blue",
-		icon: "bg-white/25",
+	"gold-deep": {
+		pill: "bg-gradient-to-r from-loom-gold via-loom-gold-light to-loom-gold",
+		icon: "bg-loom-on-gold/10",
 	},
 }
 
@@ -48,22 +50,23 @@ export default function TimelineCapsule({
 	return (
 		<div
 			className={cn(
-				"inline-flex items-center gap-3 rounded-full pl-1.5 pr-5 py-1.5",
-				"text-white font-bold text-sm shadow-lg",
+				"loom-capsule inline-flex max-w-full items-center gap-3 rounded-2xl",
+				"py-1.5 pl-1.5 pr-4 text-sm font-bold leading-snug shadow-lg",
+				"text-loom-on-gold",
 				toneStyle.pill,
 				className,
 			)}
 		>
 			<span
 				className={cn(
-					"w-8 h-8 flex items-center justify-center rounded-full shrink-0",
-					"shadow-inner ring-1 ring-white/40",
+					"flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+					"shadow-inner ring-1 ring-loom-on-gold/25",
 					toneStyle.icon,
 				)}
 			>
-				<Icon className="w-5 h-5" />
+				<Icon className="h-5 w-5" />
 			</span>
-			<span>{title}</span>
+			<span className="min-w-0 text-balance">{title}</span>
 		</div>
 	)
 }

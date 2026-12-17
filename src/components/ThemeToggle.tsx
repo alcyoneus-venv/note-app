@@ -1,12 +1,12 @@
 "use client"
 
 import { animate } from "animejs"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 
 function SunIcon() {
 	return (
 		<svg
-			className="w-6 h-6"
+			className="h-6 w-6"
 			aria-hidden="true"
 			viewBox="0 0 24 24"
 			fill="none"
@@ -24,7 +24,7 @@ function SunIcon() {
 function MoonIcon() {
 	return (
 		<svg
-			className="w-6 h-6"
+			className="h-6 w-6"
 			aria-hidden="true"
 			viewBox="0 0 24 24"
 			fill="none"
@@ -38,52 +38,16 @@ function MoonIcon() {
 	)
 }
 
+const LIGHT_BG = "#F3F6FA"
+const DARK_BG = "#171E27"
+
 export default function ThemeToggle() {
-	const [dark, setDark] = useState(false)
 	const wipeRef = useRef<HTMLDivElement>(null)
-
-	useEffect(() => {
-		setDark(document.documentElement.classList.contains("dark"))
-	}, [])
-
-	const toggle = () => {
-		const next = !dark
-		const overlay = wipeRef.current
-
-		if (!overlay) {
-			applyTheme(next)
-			return
-		}
-
-		overlay.style.visibility = "visible"
-		overlay.style.opacity = "0"
-		overlay.style.background = next ? "#171E27" : "#F3F6FA"
-
-		animate(overlay, {
-			opacity: 1,
-			duration: 280,
-			ease: "inOutQuad",
-			complete: () => {
-				applyTheme(next)
-				animate(overlay, {
-					opacity: 0,
-					duration: 500,
-					ease: "outQuad",
-					complete: () => {
-						overlay.style.visibility = "hidden"
-					},
-				})
-			},
-		})
-	}
+	const animationsRef = useRef<ReturnType<typeof animate>[]>([])
+	const timeoutRef = useRef<number | null>(null)
 
 	const applyTheme = (next: boolean) => {
-		setDark(next)
-		if (next) {
-			document.documentElement.classList.add("dark")
-		} else {
-			document.documentElement.classList.remove("dark")
-		}
+		document.documentElement.classList.toggle("dark", next)
 		try {
 			localStorage.setItem("theme", next ? "dark" : "light")
 		} catch {
@@ -91,35 +55,117 @@ export default function ThemeToggle() {
 		}
 	}
 
+	const hideWipe = () => {
+		if (timeoutRef.current !== null) {
+			window.clearTimeout(timeoutRef.current)
+			timeoutRef.current = null
+		}
+		const overlay = wipeRef.current
+		if (overlay) {
+			overlay.style.opacity = "0"
+			overlay.style.visibility = "hidden"
+		}
+	}
+
+	useEffect(() => {
+		return () => {
+			for (const anim of animationsRef.current) anim.cancel()
+			animationsRef.current = []
+			if (timeoutRef.current !== null) {
+				window.clearTimeout(timeoutRef.current)
+				timeoutRef.current = null
+			}
+		}
+	}, [])
+
+	const toggle = () => {
+		const root = document.documentElement
+		const next = !root.classList.contains("dark")
+		const overlay = wipeRef.current
+
+		// Apply immediately so the theme never depends on an animation callback.
+		applyTheme(next)
+		if (!overlay) return
+
+		for (const anim of animationsRef.current) anim.cancel()
+		animationsRef.current = []
+		if (timeoutRef.current !== null) {
+			window.clearTimeout(timeoutRef.current)
+			timeoutRef.current = null
+		}
+
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			hideWipe()
+			return
+		}
+
+		// Reveal the new theme by fading out a sheet of the previous background.
+		overlay.style.transition = "none"
+		overlay.style.background = next ? LIGHT_BG : DARK_BG
+		overlay.style.visibility = "visible"
+		overlay.style.opacity = "1"
+
+		const anim = animate(overlay, {
+			opacity: 0,
+			duration: 520,
+			ease: "outQuad",
+			onComplete: () => {
+				overlay.style.visibility = "hidden"
+				overlay.style.opacity = "0"
+				if (timeoutRef.current !== null) {
+					window.clearTimeout(timeoutRef.current)
+					timeoutRef.current = null
+				}
+			},
+		})
+		animationsRef.current = [anim]
+
+		// Fallback in case the animation never completes (e.g. background tab).
+		timeoutRef.current = window.setTimeout(() => {
+			overlay.style.visibility = "hidden"
+			overlay.style.opacity = "0"
+			timeoutRef.current = null
+		}, 900)
+	}
+
 	return (
 		<button
-			onClick={toggle}
 			type="button"
-			aria-label="Toggle dark mode"
+			onClick={toggle}
+			aria-label="Toggle color theme"
 			className="group relative flex flex-col items-center"
 		>
-				<span className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2
-					px-3 py-1.5 rounded-xl bg-[#171E27] text-white text-xs font-medium
-					whitespace-nowrap opacity-0 scale-90 transition-all duration-200
-					group-hover:opacity-100 group-hover:scale-100 pointer-events-none
-					shadow-lg">
-				{dark ? "Light" : "Dark"}
-				<span className="absolute top-full left-1/2 -translate-x-1/2 border-4
-					border-transparent border-t-[#171E27]" />
+			<span
+				className="pointer-events-none absolute bottom-full left-1/2 mb-3 hidden
+					-translate-x-1/2 scale-90 rounded-xl bg-[#171E27] px-3 py-1.5
+					text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg
+					transition-all duration-200 group-hover:scale-100
+					group-hover:opacity-100 group-focus-visible:scale-100
+					group-focus-visible:opacity-100 sm:block"
+			>
+				<span className="dark:hidden">Dark</span>
+				<span className="hidden dark:inline">Light</span>
+				<span
+					className="absolute top-full left-1/2 -translate-x-1/2 border-4
+						border-transparent border-t-[#171E27]"
+				/>
 			</span>
 			<span
-				className={`w-12 h-12 flex items-center justify-center rounded-xl
-					transition-all duration-200 ${
-					dark
-						? "text-sky-blue bg-nav-active-bg"
-						: "text-sky-blue hover:bg-nav-hover-bg"
-				}`}
+				className="flex h-12 w-12 items-center justify-center rounded-xl
+					text-sky-blue transition-all duration-200 hover:bg-nav-hover-bg
+					dark:bg-nav-active-bg dark:hover:bg-nav-hover-bg"
 			>
-				{dark ? <MoonIcon /> : <SunIcon />}
+				<span className="block dark:hidden">
+					<SunIcon />
+				</span>
+				<span className="hidden dark:block">
+					<MoonIcon />
+				</span>
 			</span>
-			{/* animejs theme wipe overlay */}
+			{/* Theme wipe overlay */}
 			<div
 				ref={wipeRef}
+				data-theme-wipe="true"
 				aria-hidden="true"
 				className="pointer-events-none fixed inset-0 z-[100] opacity-0 invisible"
 			/>

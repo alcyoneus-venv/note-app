@@ -1,7 +1,7 @@
+import type { ReactNode } from "react"
 import ContactForm from "@/components/ContactForm"
 import AnimatedCard from "@/components/motion/AnimatedCard"
 import { CONTACT_EMAIL, SOCIALS } from "@/lib/config"
-import type { ReactNode } from "react"
 
 function InstagramIcon() {
 	return (
@@ -110,7 +110,7 @@ const socials: SocialLink[] = [
 	},
 	{
 		name: "GitHub",
-		handle: "alcyoneus-venv",
+		handle: "frezy-acestate",
 		url: SOCIALS.github,
 		external: true,
 		icon: <GithubIcon />,
@@ -133,10 +133,14 @@ const socials: SocialLink[] = [
 
 export default function ContactPage() {
 	return (
-		<div className="min-h-[calc(100vh-8rem)] px-6 py-10 sm:py-16
-			flex flex-col items-center justify-center">
-				<h1 className="text-3xl sm:text-4xl font-bold text-dark-grey
-					dark:text-white text-center mb-3">
+		<div
+			className="min-h-[calc(100vh-8rem)] px-6 py-10 sm:py-16
+			flex flex-col items-center justify-center"
+		>
+			<h1
+				className="text-3xl sm:text-4xl font-bold text-dark-grey
+					dark:text-white text-center mb-3"
+			>
 				Let me know
 			</h1>
 			<p className="text-sm text-grey-dark text-center mb-8">
@@ -147,8 +151,10 @@ export default function ContactPage() {
 					<div className="p-6 sm:p-7">
 						<ContactForm />
 					</div>
-					<aside className="sm:border-l border-card-border sm:bg-background/40
-					p-6 sm:p-7 flex flex-col justify-center">
+					<aside
+						className="sm:border-l border-card-border sm:bg-background/40
+					p-6 sm:p-7 flex flex-col justify-center"
+					>
 						<h3 className="text-lg font-bold text-dark-grey dark:text-white mb-1">
 							Find me on
 						</h3>
@@ -161,30 +167,39 @@ export default function ContactPage() {
 									key={social.name}
 									href={social.url}
 									{...(social.external
-										? { target: "_blank", rel: "noopener noreferrer" }
+										? {
+												target: "_blank",
+												rel: "noopener noreferrer",
+											}
 										: {})}
 									className="group flex items-center gap-3 rounded-xl px-2.5 py-2
 									hover:bg-nav-hover-bg transition-all duration-200
 									hover:translate-x-1"
 								>
-									<span className="w-9 h-9 rounded-full bg-sky-blue/10 text-sky-blue
+									<span
+										className="w-9 h-9 rounded-full bg-sky-blue/10 text-sky-blue
 									group-hover:bg-sky-blue group-hover:text-white
 									transition-colors duration-200 flex items-center
-									justify-center shrink-0">
+									justify-center shrink-0"
+									>
 										{social.icon}
 									</span>
 									<span className="flex flex-col min-w-0">
-										<span className="text-sm font-semibold text-dark-grey dark:text-white
-										group-hover:text-sky-blue transition-colors duration-200">
+										<span
+											className="text-sm font-semibold text-dark-grey dark:text-white
+										group-hover:text-sky-blue transition-colors duration-200"
+										>
 											{social.name}
 										</span>
 										<span className="text-xs text-grey truncate">
 											{social.handle}
 										</span>
 									</span>
-									<span className="ml-auto text-sky-blue opacity-0 -translate-x-1
+									<span
+										className="ml-auto text-sky-blue opacity-0 -translate-x-1
 									group-hover:opacity-100 group-hover:translate-x-0
-									transition-all duration-200">
+									transition-all duration-200"
+									>
 										<ArrowIcon />
 									</span>
 								</a>

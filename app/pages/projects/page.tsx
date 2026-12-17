@@ -1,22 +1,23 @@
-import { getGithubProject } from "@/lib/github"
+import { getGithubProjectsByAccount } from "@/lib/github"
 import ProjectGrid from "./ProjectGrid"
 
 export default async function ProjectsPage() {
-	const projects = await getGithubProject()
+	const accounts = await getGithubProjectsByAccount()
 
 	return (
 		<div className="px-6 py-16">
-			<div className="max-w-6xl mx-auto">
+			<div className="mx-auto max-w-6xl">
 				<div className="mb-10 text-center">
-					<h1 className="text-3xl sm:text-4xl font-bold text-dark-grey dark:text-white mb-3">
+					<h1 className="mb-3 text-3xl font-bold text-dark-grey sm:text-4xl dark:text-white">
 						Projects!
 					</h1>
-					<p className="text-grey-dark text-sm">
-						Here lies my GitHub projects
+					<p className="text-sm text-grey-dark dark:text-grey-light">
+						Two GitHub chapters — the old account and the new one,
+						side by side.
 					</p>
 				</div>
 
-				<ProjectGrid projects={projects} />
+				<ProjectGrid accounts={accounts} />
 			</div>
 		</div>
 	)

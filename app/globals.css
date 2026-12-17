@@ -3,239 +3,364 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --sky-blue: #4FA2D8;
-  --sky-blue-light: #7EBDDE;
-  --sky-blue-dark: #3587B8;
-  --grey: #9CA3AF;
-  --grey-light: #D1D5DB;
-  --grey-dark: #6B7280;
-  --white: #FFFFFF;
-  --off-white: #F3F6FA;
-  --dark-grey: #374151;
-  --dark-grey-light: #4B5563;
-  --dark-grey-dark: #171E27;
-  --background: var(--off-white);
-  --foreground: var(--dark-grey);
-  --card-bg: var(--white);
-  --card-border: var(--grey-light);
-  --nav-bg: var(--card-bg);
-  --nav-text: var(--dark-grey);
-  --nav-hover-bg: color-mix(in srgb, var(--sky-blue) 12%, transparent);
-  --nav-active-bg: color-mix(in srgb, var(--sky-blue) 15%, transparent);
+	color-scheme: light;
+	--sky-blue: #4fa2d8;
+	--sky-blue-light: #7ebdde;
+	--sky-blue-dark: #3587b8;
+	--grey: #9ca3af;
+	--grey-light: #d1d5db;
+	--grey-dark: #6b7280;
+	--white: #ffffff;
+	--off-white: #f3f6fa;
+	--dark-grey: #374151;
+	--dark-grey-light: #4b5563;
+	--dark-grey-dark: #171e27;
+	--background: var(--off-white);
+	--foreground: var(--dark-grey);
+	--card-bg: var(--white);
+	--card-border: var(--grey-light);
+	--nav-bg: var(--card-bg);
+	--nav-text: var(--dark-grey);
+	--nav-hover-bg: color-mix(in srgb, var(--sky-blue) 12%, transparent);
+	--nav-active-bg: color-mix(in srgb, var(--sky-blue) 15%, transparent);
+	--loom-gold: #b7791f;
+	--loom-gold-light: #e6be5c;
+	--loom-gold-deep: #7c4a0a;
+	--loom-aura: #e8b64c;
+	--loom-panel: #fffdf7;
+	--loom-panel-border: #e7d2a2;
+	--loom-ink: #3a2a12;
+	--loom-muted: #6e5a38;
+	--loom-on-gold: #211405;
 }
 
 .dark {
-  --background: var(--dark-grey-dark);
-  --foreground: var(--off-white);
-  --card-bg: var(--dark-grey);
-  --card-border: var(--dark-grey-light);
-  --nav-bg: var(--dark-grey-dark);
-  --nav-text: var(--off-white);
-  --nav-hover-bg: color-mix(in srgb, var(--sky-blue) 20%, transparent);
-  --nav-active-bg: color-mix(in srgb, var(--sky-blue) 25%, transparent);
+	color-scheme: dark;
+	--background: var(--dark-grey-dark);
+	--foreground: var(--off-white);
+	--card-bg: var(--dark-grey);
+	--card-border: var(--dark-grey-light);
+	--nav-bg: var(--dark-grey-dark);
+	--nav-text: var(--off-white);
+	--nav-hover-bg: color-mix(in srgb, var(--sky-blue) 20%, transparent);
+	--nav-active-bg: color-mix(in srgb, var(--sky-blue) 25%, transparent);
+	--loom-gold: #f0b84b;
+	--loom-gold-light: #ffe7a3;
+	--loom-gold-deep: #b97a22;
+	--loom-aura: #ffd27a;
+	--loom-panel: #1b150d;
+	--loom-panel-border: #5a4320;
+	--loom-ink: #fff4da;
+	--loom-muted: #d7c196;
+	--loom-on-gold: #211405;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-sky-blue: var(--sky-blue);
-  --color-sky-blue-light: var(--sky-blue-light);
-  --color-sky-blue-dark: var(--sky-blue-dark);
-  --color-grey: var(--grey);
-  --color-grey-light: var(--grey-light);
-  --color-grey-dark: var(--grey-dark);
-  --color-off-white: var(--off-white);
-  --color-dark-grey: var(--dark-grey);
-  --color-dark-grey-light: var(--dark-grey-light);
-  --color-dark-grey-dark: var(--dark-grey-dark);
-  --color-card-bg: var(--card-bg);
-  --color-card-border: var(--card-border);
-  --color-nav-bg: var(--nav-bg);
-  --color-nav-text: var(--nav-text);
-  --color-nav-hover-bg: var(--nav-hover-bg);
-  --color-nav-active-bg: var(--nav-active-bg);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-sky-blue: var(--sky-blue);
+	--color-sky-blue-light: var(--sky-blue-light);
+	--color-sky-blue-dark: var(--sky-blue-dark);
+	--color-grey: var(--grey);
+	--color-grey-light: var(--grey-light);
+	--color-grey-dark: var(--grey-dark);
+	--color-off-white: var(--off-white);
+	--color-dark-grey: var(--dark-grey);
+	--color-dark-grey-light: var(--dark-grey-light);
+	--color-dark-grey-dark: var(--dark-grey-dark);
+	--color-card-bg: var(--card-bg);
+	--color-card-border: var(--card-border);
+	--color-nav-bg: var(--nav-bg);
+	--color-nav-text: var(--nav-text);
+	--color-nav-hover-bg: var(--nav-hover-bg);
+	--color-nav-active-bg: var(--nav-active-bg);
+	--color-loom-gold: var(--loom-gold);
+	--color-loom-gold-light: var(--loom-gold-light);
+	--color-loom-gold-deep: var(--loom-gold-deep);
+	--color-loom-aura: var(--loom-aura);
+	--color-loom-panel: var(--loom-panel);
+	--color-loom-panel-border: var(--loom-panel-border);
+	--color-loom-ink: var(--loom-ink);
+	--color-loom-muted: var(--loom-muted);
+	--color-loom-on-gold: var(--loom-on-gold);
+	--font-sans: var(--font-geist-sans);
+	--font-mono: var(--font-geist-mono);
 }
 
 * {
-  box-sizing: border-box;
+	box-sizing: border-box;
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 2rem;
+	scroll-behavior: smooth;
+	scroll-padding-top: 2rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+	background: var(--background);
+	color: var(--foreground);
+	font-family: Arial, Helvetica, sans-serif;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
 }
 
 /* Smooth light/dark theme transitions */
 body,
-body * {
-  transition-property: background-color, border-color, color;
-  transition-duration: 0.35s;
-  transition-timing-function: ease;
+body *:not([data-theme-wipe="true"]) {
+	transition-property: background-color, border-color, color;
+	transition-duration: 0.35s;
+	transition-timing-function: ease;
 }
 
 /* Glowing text/brand accents */
 .brand-gradient-text {
-  background: linear-gradient(
-    100deg,
-    var(--sky-blue-light) 0%,
-    var(--sky-blue) 40%,
-    var(--sky-blue-dark) 70%,
-    var(--off-white) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+	background: linear-gradient(
+		100deg,
+		var(--sky-blue-light) 0%,
+		var(--sky-blue) 40%,
+		var(--sky-blue-dark) 70%,
+		var(--off-white) 100%
+	);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--sky-blue) 30%, transparent);
-  color: var(--dark-grey-dark);
+	background: color-mix(in srgb, var(--sky-blue) 30%, transparent);
+	color: var(--dark-grey-dark);
 }
 
 .link-hover {
-  transition: all 0.2s ease-in-out;
+	transition: all 0.2s ease-in-out;
 }
 
 .link-hover:hover {
-  background: var(--nav-hover-bg);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--sky-blue) 15%, transparent);
+	background: var(--nav-hover-bg);
+	transform: translateY(-1px);
+	box-shadow: 0 2px 8px color-mix(in srgb, var(--sky-blue) 15%, transparent);
 }
 
 .card-hover {
-  transition: all 0.25s ease-in-out;
+	transition: all 0.25s ease-in-out;
 }
 
 .card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--sky-blue) 18%, transparent);
-  border-color: var(--sky-blue-light);
+	transform: translateY(-3px);
+	box-shadow: 0 8px 24px color-mix(in srgb, var(--sky-blue) 18%, transparent);
+	border-color: var(--sky-blue-light);
 }
 
 .btn-primary {
-  background: var(--sky-blue);
-  color: var(--white);
-  transition: all 0.2s ease-in-out;
+	background: var(--sky-blue);
+	color: var(--white);
+	transition: all 0.2s ease-in-out;
 }
 
 .btn-primary:hover {
-  background: var(--sky-blue-dark);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--sky-blue) 35%, transparent);
+	background: var(--sky-blue-dark);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px color-mix(in srgb, var(--sky-blue) 35%, transparent);
 }
 
 .btn-ghost {
-  background: transparent;
-  color: var(--dark-grey);
-  border: 1px solid var(--grey-light);
-  transition: all 0.2s ease-in-out;
+	background: transparent;
+	color: var(--dark-grey);
+	border: 1px solid var(--grey-light);
+	transition: all 0.2s ease-in-out;
 }
 
 .btn-ghost:hover {
-  background: var(--nav-hover-bg);
-  border-color: var(--sky-blue-light);
-  color: var(--sky-blue-dark);
-  transform: translateY(-1px);
+	background: var(--nav-hover-bg);
+	border-color: var(--sky-blue-light);
+	color: var(--sky-blue-dark);
+	transform: translateY(-1px);
 }
 
-/* Timeline time-branch connectors */
-.timeline-node {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky-blue) 20%, transparent),
-    0 0 12px color-mix(in srgb, var(--sky-blue) 45%, transparent);
-  animation: node-pulse 3s ease-in-out infinite;
+/* Temporal Loom — golden threads, aura and spool nodes */
+.loom-aura {
+	background:
+		radial-gradient(
+			58% 62% at 50% 0%,
+			color-mix(in srgb, var(--loom-aura) 24%, transparent),
+			transparent 72%
+		),
+		radial-gradient(
+			34% 46% at 16% 28%,
+			color-mix(in srgb, var(--loom-gold) 14%, transparent),
+			transparent 72%
+		),
+		radial-gradient(
+			34% 46% at 84% 28%,
+			color-mix(in srgb, var(--loom-gold-light) 16%, transparent),
+			transparent 72%
+		);
 }
 
-@keyframes node-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky-blue) 20%, transparent),
-      0 0 10px color-mix(in srgb, var(--sky-blue) 40%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--sky-blue) 26%, transparent),
-      0 0 18px color-mix(in srgb, var(--sky-blue) 60%, transparent);
-  }
+.loom-kicker {
+	background: color-mix(in srgb, var(--loom-panel) 72%, transparent);
+	border: 1px solid color-mix(in srgb, var(--loom-gold) 30%, transparent);
+	box-shadow: inset 0 1px 0
+		color-mix(in srgb, var(--loom-gold-light) 25%, transparent);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+}
+
+.loom-title-gradient {
+	background: linear-gradient(
+		100deg,
+		var(--loom-gold-deep) 0%,
+		var(--loom-gold) 48%,
+		var(--loom-gold-deep) 100%
+	);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
+.dark .loom-title-gradient {
+	background: linear-gradient(
+		100deg,
+		var(--loom-gold-light) 0%,
+		var(--loom-gold) 46%,
+		var(--loom-gold-light) 100%
+	);
+	-webkit-background-clip: text;
+	background-clip: text;
+	filter: drop-shadow(
+		0 0 20px color-mix(in srgb, var(--loom-aura) 38%, transparent)
+	);
+}
+
+.loom-card {
+	background: color-mix(in srgb, var(--loom-panel) 84%, transparent);
+	border: 1px solid
+		color-mix(in srgb, var(--loom-panel-border) 86%, transparent);
+	box-shadow:
+		0 18px 40px -26px
+		color-mix(in srgb, var(--loom-gold-deep) 60%, transparent),
+		inset 0 1px 0
+		color-mix(in srgb, var(--loom-gold-light) 35%, transparent);
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+}
+
+.loom-node {
+	background: linear-gradient(
+		135deg,
+		var(--loom-gold-light) 0%,
+		var(--loom-gold) 56%,
+		color-mix(in srgb, var(--loom-gold) 80%, var(--loom-gold-deep)) 100%
+	);
+	color: var(--loom-on-gold);
+	box-shadow:
+		0 0 0 4px var(--loom-panel),
+		0 0 24px color-mix(in srgb, var(--loom-aura) 62%, transparent),
+		inset 0 1px 1px color-mix(in srgb, white 42%, transparent);
+}
+
+.loom-capsule {
+	box-shadow:
+		0 10px 24px -12px color-mix(in srgb, var(--loom-aura) 70%, transparent),
+		inset 0 1px 0 color-mix(in srgb, white 35%, transparent);
+}
+
+.loom-thread-vertical {
+	background-color: var(--loom-gold-deep);
+	background-image:
+		repeating-linear-gradient(
+			35deg,
+			transparent 0 6px,
+			color-mix(in srgb, var(--loom-gold-light) 82%, white) 6px 8px,
+			transparent 8px 15px
+		),
+		repeating-linear-gradient(
+			-35deg,
+			transparent 0 6px,
+			color-mix(in srgb, var(--loom-gold) 80%, transparent) 6px 8px,
+			transparent 8px 15px
+		),
+		linear-gradient(
+			180deg,
+			var(--loom-gold-deep),
+			var(--loom-gold-light) 48%,
+			var(--loom-gold) 55%,
+			var(--loom-gold-deep)
+		);
+	box-shadow:
+		0 0 16px color-mix(in srgb, var(--loom-aura) 58%, transparent),
+		0 0 4px color-mix(in srgb, var(--loom-gold-light) 55%, transparent);
 }
 
 /* Ambient background: light-mode birds */
 @keyframes bg-bird-fly {
-  from {
-    transform: translateX(-14vw);
-  }
-  to {
-    transform: translateX(114vw);
-  }
+	from {
+		transform: translateX(-14vw);
+	}
+	to {
+		transform: translateX(114vw);
+	}
 }
 
 @keyframes bg-bird-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-9px);
-  }
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-9px);
+	}
 }
 
 @keyframes bg-bird-flap {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(0.72);
-  }
+	0%,
+	100% {
+		transform: scaleY(1);
+	}
+	50% {
+		transform: scaleY(0.72);
+	}
 }
 
 /* Ambient background: dark-mode fireflies */
 @keyframes bg-firefly {
-  0%,
-  100% {
-    opacity: 0.15;
-    transform: translate(0, 0) scale(0.6);
-  }
-  25% {
-    opacity: 0.9;
-  }
-  55% {
-    opacity: 0.95;
-    transform: translate(6px, -14px) scale(1.15);
-  }
-  80% {
-    opacity: 0.25;
-    transform: translate(-5px, -7px) scale(0.8);
-  }
+	0%,
+	100% {
+		opacity: 0.15;
+		transform: translate(0, 0) scale(0.6);
+	}
+	25% {
+		opacity: 0.9;
+	}
+	55% {
+		opacity: 0.95;
+		transform: translate(6px, -14px) scale(1.15);
+	}
+	80% {
+		opacity: 0.25;
+		transform: translate(-5px, -7px) scale(0.8);
+	}
 }
 
 /* Ambient background: dark-mode paddy sway */
 @keyframes bg-paddy-sway {
-  0%,
-  100% {
-    transform: rotate(var(--sway-min, -2.5deg));
-  }
-  50% {
-    transform: rotate(var(--sway-max, 2.5deg));
-  }
+	0%,
+	100% {
+		transform: rotate(var(--sway-min, -2.5deg));
+	}
+	50% {
+		transform: rotate(var(--sway-max, 2.5deg));
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }

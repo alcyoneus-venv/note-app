@@ -1,87 +1,405 @@
 "use client"
 
-import { motion, useScroll, useTransform } from "motion/react"
-import { useEffect, useRef, type PointerEvent, type RefObject } from "react"
-import { TIMELINE_DATA, type TimelineStep } from "./timelineData"
-import TimelineCapsule, { type CapsuleTone } from "./TimelineCapsule"
+import { animate, type JSAnimation, stagger, svg } from "animejs"
+import { motion } from "motion/react"
+import { type PointerEvent, type RefObject, useEffect, useRef } from "react"
 import { cn } from "@/lib/utils"
+import TimelineCapsule, { type CapsuleTone } from "./TimelineCapsule"
+import { TIMELINE_DATA, type TimelineStep } from "./timelineData"
 
-const AXIS_Y = 240
-const TRACK_H = 520
-const CONTENT_PAD = 36
-const BOTTOM_PAD = 64
+const AXIS_Y = 260
+const TRACK_H = 560
+const CONTENT_GAP = 56
+const BOTTOM_GAP = 84
+const NODE_RADIUS = 32
+const LABEL_OFFSET = 12
+const LABEL_HEIGHT = 16
 
-function TreeBranch() {
+const TOP_THREAD_TOP = AXIS_Y - CONTENT_GAP
+const TOP_THREAD_HEIGHT = CONTENT_GAP - NODE_RADIUS
+const BOTTOM_THREAD_TOP = AXIS_Y + NODE_RADIUS + LABEL_OFFSET + LABEL_HEIGHT
+const BOTTOM_THREAD_HEIGHT =
+	BOTTOM_GAP - NODE_RADIUS - LABEL_OFFSET - LABEL_HEIGHT
+
+const BRAID_A =
+	"M0 32 C 30 10 70 10 100 32 S 170 54 200 32 S 270 10 300 32 " +
+	"S 370 54 400 32 S 470 10 500 32 S 570 54 600 32 S 670 10 700 32 " +
+	"S 770 54 800 32 S 870 10 900 32 S 970 54 1000 32 S 1070 10 1100 32 " +
+	"S 1170 54 1200 32"
+const BRAID_B =
+	"M0 32 C 30 54 70 54 100 32 S 170 10 200 32 S 270 54 300 32 " +
+	"S 370 10 400 32 S 470 54 500 32 S 570 10 600 32 S 670 54 700 32 " +
+	"S 770 10 800 32 S 870 54 900 32 S 970 10 1000 32 S 1070 54 1100 32 " +
+	"S 1170 10 1200 32"
+
+function LoomBraid() {
 	return (
 		<svg
-			className="block w-full h-full"
-			viewBox="0 0 600 64"
+			className="block h-full w-full overflow-visible"
+			viewBox="0 0 1200 64"
 			preserveAspectRatio="none"
 			fill="none"
 			aria-hidden="true"
 		>
 			<defs>
-				<linearGradient id="loom-branch" x1="0" y1="0" x2="1" y2="0">
-					<stop offset="0%" stopColor="var(--sky-blue-light)" />
-					<stop offset="55%" stopColor="var(--sky-blue)" />
-					<stop offset="100%" stopColor="var(--sky-blue-dark)" />
+				<linearGradient id="loom-braid-a" x1="0" y1="0" x2="1" y2="0">
+					<stop offset="0%" stopColor="var(--loom-gold-deep)" />
+					<stop offset="35%" stopColor="var(--loom-gold)" />
+					<stop offset="65%" stopColor="var(--loom-gold-light)" />
+					<stop offset="100%" stopColor="var(--loom-gold)" />
+				</linearGradient>
+				<linearGradient id="loom-braid-b" x1="0" y1="0" x2="1" y2="0">
+					<stop offset="0%" stopColor="var(--loom-gold)" />
+					<stop offset="50%" stopColor="var(--loom-gold-light)" />
+					<stop offset="100%" stopColor="var(--loom-gold-deep)" />
 				</linearGradient>
 			</defs>
+			{/* Ambient golden aura behind the braid */}
 			<path
-				d="M0 32 C 40 26, 80 38, 120 32 S 200 38, 240 32 S 320 38, 360 32 S 440 38, 480 32 S 560 38, 600 32"
-				stroke="var(--sky-blue-dark)"
-				strokeWidth="9"
+				data-loom-path
+				data-loom-aura
+				d={BRAID_A}
+				stroke="var(--loom-aura)"
+				strokeWidth="14"
+				strokeLinecap="round"
+				opacity="0.2"
+				pathLength={1000}
+				strokeDasharray="0 1000"
+			/>
+			<path
+				data-loom-path
+				data-loom-aura
+				d={BRAID_B}
+				stroke="var(--loom-aura)"
+				strokeWidth="14"
 				strokeLinecap="round"
 				opacity="0.15"
+				pathLength={1000}
+				strokeDasharray="0 1000"
+			/>
+			{/* Interwoven strands */}
+			<path
+				data-loom-path
+				d={BRAID_A}
+				stroke="url(#loom-braid-a)"
+				strokeWidth="6.5"
+				strokeLinecap="round"
+				pathLength={1000}
+				strokeDasharray="0 1000"
 			/>
 			<path
-				d="M0 32 C 40 26, 80 38, 120 32 S 200 38, 240 32 S 320 38, 360 32 S 440 38, 480 32 S 560 38, 600 32"
-				stroke="url(#loom-branch)"
-				strokeWidth="4"
+				data-loom-path
+				d={BRAID_B}
+				stroke="url(#loom-braid-b)"
+				strokeWidth="6.5"
 				strokeLinecap="round"
+				pathLength={1000}
+				strokeDasharray="0 1000"
+			/>
+			{/* Bright central fiber */}
+			<path
+				data-loom-path
+				data-loom-fiber="true"
+				d="M0 32 H1200"
+				stroke="var(--loom-gold-light)"
+				strokeWidth="1.4"
+				strokeLinecap="round"
+				opacity="0.8"
+				pathLength={1000}
+				strokeDasharray="0 1000"
+			/>
+			{/* Idle glints that travel along each braided strand */}
+			<path
+				data-loom-glint
+				d={BRAID_A}
+				stroke="var(--loom-gold-light)"
+				strokeWidth="2.6"
+				strokeLinecap="round"
+				pathLength={1000}
+				strokeDasharray="18 982"
+				strokeDashoffset="0"
+				style={{ opacity: 0 }}
+			/>
+			<path
+				data-loom-glint
+				d={BRAID_B}
+				stroke="var(--loom-gold-light)"
+				strokeWidth="2.6"
+				strokeLinecap="round"
+				pathLength={1000}
+				strokeDasharray="18 982"
+				strokeDashoffset="0"
+				style={{ opacity: 0 }}
 			/>
 		</svg>
 	)
 }
 
-function ConnectorTop() {
+function BranchFork({ variant }: { variant: "top" | "bottom" }) {
+	const isTop = variant === "top"
+	const top = isTop ? TOP_THREAD_TOP : BOTTOM_THREAD_TOP
+	const height = isTop ? TOP_THREAD_HEIGHT : BOTTOM_THREAD_HEIGHT
+	const leftPath = isTop
+		? "M24 24 C24 15 14 12 5 0"
+		: "M24 0 C24 9 14 12 5 24"
+	const rightPath = isTop
+		? "M24 24 C24 15 34 12 43 0"
+		: "M24 0 C24 9 34 12 43 24"
+
 	return (
 		<svg
-			className="w-[70px] flex-1 min-h-[52px] shrink-0"
-			viewBox="0 0 70 120"
+			aria-hidden="true"
+			className="pointer-events-none absolute overflow-visible"
+			viewBox="0 0 48 24"
 			preserveAspectRatio="none"
 			fill="none"
-			aria-hidden="true"
+			style={{ left: "calc(50% - 24px)", top, width: 48, height }}
 		>
 			<path
-				d="M35 120 C35 90 14 74 6 44"
-				stroke="currentColor"
-				strokeWidth="3"
+				data-loom-path
+				data-loom-branch
+				d={leftPath}
+				stroke="var(--loom-gold)"
+				strokeWidth="2.1"
 				strokeLinecap="round"
-				className="text-sky-blue/60 dark:text-sky-blue-light/50"
+				pathLength={1000}
+				strokeDasharray="0 1000"
+			/>
+			<path
+				data-loom-path
+				data-loom-branch
+				d={rightPath}
+				stroke="var(--loom-gold-light)"
+				strokeWidth="2.1"
+				strokeLinecap="round"
+				pathLength={1000}
+				strokeDasharray="0 1000"
 			/>
 		</svg>
 	)
 }
 
-function ConnectorBottom() {
+function MobileBranchFork() {
 	return (
 		<svg
-			className="w-[70px] flex-1 min-h-[52px] shrink-0"
-			viewBox="0 0 70 120"
+			aria-hidden="true"
+			className="pointer-events-none absolute inset-x-0 top-0 h-[84px] w-full"
+			viewBox="0 0 400 84"
 			preserveAspectRatio="none"
 			fill="none"
-			aria-hidden="true"
 		>
 			<path
-				d="M35 0 C35 30 14 46 6 76"
-				stroke="currentColor"
-				strokeWidth="3"
+				data-loom-path
+				data-loom-branch
+				d="M200 6 C200 36 100 48 24 84"
+				stroke="var(--loom-gold)"
+				strokeWidth="2.2"
 				strokeLinecap="round"
-				className="text-sky-blue-dark/60 dark:text-sky-blue/50"
+				pathLength={1000}
+				strokeDasharray="0 1000"
+			/>
+			<path
+				data-loom-path
+				data-loom-branch
+				d="M200 6 C200 36 300 48 376 84"
+				stroke="var(--loom-gold-light)"
+				strokeWidth="2.2"
+				strokeLinecap="round"
+				pathLength={1000}
+				strokeDasharray="0 1000"
 			/>
 		</svg>
 	)
+}
+
+function useLoomReveal<T extends HTMLElement>(rootRef: RefObject<T | null>) {
+	useEffect(() => {
+		const root = rootRef.current
+		if (!root) return
+
+		const pathEls = Array.from(
+			root.querySelectorAll<SVGGeometryElement>("[data-loom-path]"),
+		)
+		const braidPaths = pathEls.filter(
+			(path) => !path.hasAttribute("data-loom-branch"),
+		)
+		const branchPaths = pathEls.filter((path) =>
+			path.hasAttribute("data-loom-branch"),
+		)
+		const auraEls = Array.from(
+			root.querySelectorAll<SVGElement>("[data-loom-aura]"),
+		)
+		const glintEls = Array.from(
+			root.querySelectorAll<SVGElement>("[data-loom-glint]"),
+		)
+		const fiberEl = root.querySelector<SVGElement>("[data-loom-fiber]")
+		const threadEl = root.querySelector<HTMLElement>("[data-loom-thread]")
+
+		const finalizePaths = () => {
+			for (const path of pathEls) {
+				path.removeAttribute("pathLength")
+				path.removeAttribute("stroke-dashoffset")
+				if (path.hasAttribute("data-loom-fiber")) {
+					path.setAttribute("stroke-dasharray", "2 10")
+				} else {
+					path.removeAttribute("stroke-dasharray")
+				}
+			}
+		}
+
+		const finalizeMotion = () => {
+			if (threadEl) threadEl.style.transform = "scaleY(1)"
+		}
+
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			finalizePaths()
+			finalizeMotion()
+			return
+		}
+
+		const braidDrawables =
+			braidPaths.length > 0 ? svg.createDrawable(braidPaths, 0, 0) : []
+		const branchDrawables =
+			branchPaths.length > 0 ? svg.createDrawable(branchPaths, 0, 0) : []
+		const animations: JSAnimation[] = []
+		let played = false
+		let idleStarted = false
+
+		const startIdle = () => {
+			if (idleStarted) return
+			idleStarted = true
+
+			if (auraEls.length > 0) {
+				animations.push(
+					animate(auraEls, {
+						opacity: [0.14, 0.34],
+						duration: 2400,
+						ease: "inOutSine",
+						loop: true,
+						alternate: true,
+						delay: stagger(260),
+					}),
+				)
+			}
+
+			if (glintEls.length > 0) {
+				animations.push(
+					animate(glintEls, {
+						opacity: 0.85,
+						duration: 500,
+						ease: "outQuad",
+					}),
+				)
+				animations.push(
+					animate(glintEls, {
+						strokeDashoffset: ["0", "-1000"],
+						duration: 4200,
+						ease: "linear",
+						loop: true,
+						delay: stagger(2100),
+					}),
+				)
+			}
+
+			if (fiberEl) {
+				animations.push(
+					animate(fiberEl, {
+						strokeDashoffset: ["0", "-12"],
+						duration: 1300,
+						ease: "linear",
+						loop: true,
+					}),
+				)
+			}
+
+			if (threadEl) {
+				animations.push(
+					animate(threadEl, {
+						opacity: [1, 0.72],
+						duration: 2200,
+						ease: "inOutSine",
+						loop: true,
+						alternate: true,
+					}),
+				)
+			}
+		}
+
+		const play = () => {
+			if (played) return
+			played = true
+
+			let pending = 0
+			const settle = () => {
+				pending -= 1
+				if (pending === 0) {
+					finalizePaths()
+					startIdle()
+				}
+			}
+
+			if (braidDrawables.length > 0) {
+				pending += 1
+				animations.push(
+					animate(braidDrawables, {
+						draw: ["0 0", "0 1"],
+						duration: 1500,
+						ease: "inOutQuad",
+						delay: stagger(140),
+						onComplete: settle,
+					}),
+				)
+			}
+
+			if (branchDrawables.length > 0) {
+				pending += 1
+				animations.push(
+					animate(branchDrawables, {
+						draw: ["0 0", "0 1"],
+						duration: 750,
+						ease: "outCubic",
+						delay: stagger(55, {
+							start: braidDrawables.length > 0 ? 420 : 280,
+						}),
+						onComplete: settle,
+					}),
+				)
+			}
+
+			if (threadEl) {
+				pending += 1
+				animations.push(
+					animate(threadEl, {
+						scaleY: [0, 1],
+						duration: 1100,
+						ease: "outExpo",
+						onComplete: settle,
+					}),
+				)
+			}
+
+			if (pending === 0) {
+				finalizePaths()
+				startIdle()
+			}
+		}
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					observer.disconnect()
+					play()
+				}
+			},
+			{ threshold: 0.05 },
+		)
+		observer.observe(root)
+
+		return () => {
+			observer.disconnect()
+			for (const animation of animations) animation.cancel()
+		}
+	}, [rootRef])
 }
 
 function NodeBadge({
@@ -93,15 +411,10 @@ function NodeBadge({
 	delay: number
 	scrollerRef: RefObject<HTMLDivElement | null>
 }) {
-	const badge =
-		step.variant === "top"
-			? "from-sky-blue to-sky-blue-light"
-			: "from-sky-blue-dark to-sky-blue"
-
 	return (
 		<motion.div
-			className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center"
-			style={{ top: AXIS_Y - 32 }}
+			className="absolute left-1/2 z-10 flex -translate-x-1/2 flex-col items-center"
+			style={{ top: AXIS_Y - NODE_RADIUS }}
 			initial={{ opacity: 0, scale: 0 }}
 			whileInView={{ opacity: 1, scale: 1 }}
 			viewport={{ root: scrollerRef, once: true, amount: 0.7 }}
@@ -109,17 +422,17 @@ function NodeBadge({
 		>
 			<span
 				className={cn(
-					"w-16 h-16 rounded-full flex items-center justify-center",
-					"shadow-lg bg-gradient-to-br text-white font-bold text-lg",
-					"ring-4 ring-card-bg dark:ring-card-bg",
-					badge,
+					"loom-node relative flex h-16 w-16 items-center justify-center",
+					"rounded-full text-base font-extrabold",
 				)}
 			>
-				{step.stepNumber}
+				<span className="absolute inset-1 rounded-full border border-loom-on-gold/20" />
+				<span className="absolute inset-2.5 rounded-full border border-dashed border-loom-on-gold/25" />
+				<span className="relative">{step.stepNumber}</span>
 			</span>
 			<span
-				className="mt-3 text-xs font-semibold uppercase tracking-wider
-					text-sky-blue dark:text-sky-blue-light"
+				className="mt-3 whitespace-nowrap text-[11px] font-semibold uppercase
+					leading-4 tracking-[0.22em] text-loom-gold-deep dark:text-loom-gold-light"
 			>
 				{step.timeLabel}
 			</span>
@@ -127,20 +440,17 @@ function NodeBadge({
 	)
 }
 
-function BulletList({ points, tone }: { points: string[]; tone: CapsuleTone }) {
-	const dot =
-		tone === "sky"
-			? "bg-sky-blue dark:bg-sky-blue-light"
-			: "bg-sky-blue-dark dark:bg-sky-blue"
+function BulletList({ points }: { points: string[] }) {
 	return (
-		<ul className="space-y-2 text-sm text-grey-dark dark:text-grey-light">
+		<ul className="space-y-2 text-sm leading-relaxed text-loom-ink/90">
 			{points.map((point) => (
-				<li key={point} className="flex items-start gap-2">
+				<li key={point} className="flex items-start gap-2.5">
 					<span
-						className={cn(
-							"w-1.5 h-1.5 rounded-full translate-y-1.5 shrink-0",
-							dot,
-						)}
+						className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-loom-gold"
+						style={{
+							boxShadow:
+								"0 0 8px color-mix(in srgb, var(--loom-aura) 70%, transparent)",
+						}}
 					/>
 					{point}
 				</li>
@@ -165,11 +475,13 @@ function Milestone({
 			className="relative w-[300px] shrink-0 px-3"
 			style={{ height: TRACK_H }}
 		>
+			<BranchFork variant={isTop ? "top" : "bottom"} />
+
 			{/* Top content (above axis) — only for top variant */}
 			{isTop && (
 				<motion.div
-					className="absolute inset-x-3 top-0 flex flex-col items-center gap-4"
-					style={{ bottom: TRACK_H - AXIS_Y + CONTENT_PAD }}
+					className="absolute inset-x-3 top-0 flex flex-col items-center justify-end gap-3"
+					style={{ bottom: TRACK_H - (AXIS_Y - CONTENT_GAP) }}
 					initial={{ opacity: 0, y: -22 }}
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ root: scrollerRef, once: true, amount: 0.5 }}
@@ -182,20 +494,19 @@ function Milestone({
 					<TimelineCapsule
 						title={step.title}
 						iconName={step.iconName}
-						tone="sky"
+						tone="gold"
 					/>
-					<div className="w-full max-w-[240px] px-1">
-						<BulletList points={step.points} tone="sky" />
+					<div className="loom-card w-full max-w-[250px] rounded-2xl p-4">
+						<BulletList points={step.points} />
 					</div>
-					<ConnectorTop />
 				</motion.div>
 			)}
 
 			{/* Bottom content (below axis) — only for bottom variant */}
 			{!isTop && (
 				<motion.div
-					className="absolute inset-x-3 flex flex-col items-center gap-4"
-					style={{ top: AXIS_Y + BOTTOM_PAD, bottom: 0 }}
+					className="absolute inset-x-3 flex flex-col items-center justify-start gap-3"
+					style={{ top: AXIS_Y + BOTTOM_GAP, bottom: 0 }}
 					initial={{ opacity: 0, y: 22 }}
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ root: scrollerRef, once: true, amount: 0.5 }}
@@ -205,14 +516,13 @@ function Milestone({
 						ease: [0.22, 1, 0.36, 1],
 					}}
 				>
-					<ConnectorBottom />
-					<div className="w-full max-w-[240px] px-1">
-						<BulletList points={step.points} tone="sky-deep" />
+					<div className="loom-card w-full max-w-[250px] rounded-2xl p-4">
+						<BulletList points={step.points} />
 					</div>
 					<TimelineCapsule
 						title={step.title}
 						iconName={step.iconName}
-						tone="sky-deep"
+						tone="gold-deep"
 					/>
 				</motion.div>
 			)}
@@ -225,8 +535,7 @@ function Milestone({
 export default function HorizontalTimeline() {
 	const scrollerRef = useRef<HTMLDivElement>(null)
 	const dragRef = useRef({ down: false, startX: 0, startScroll: 0 })
-	const { scrollYProgress } = useScroll({ container: scrollerRef })
-	const axisScaleX = useTransform(scrollYProgress, [0.01, 1], [0, 1])
+	useLoomReveal(scrollerRef)
 
 	useEffect(() => {
 		const el = scrollerRef.current
@@ -275,26 +584,25 @@ export default function HorizontalTimeline() {
 					onPointerMove={onPointerMove}
 					onPointerUp={onPointerUp}
 					onPointerCancel={onPointerUp}
-					className="overflow-x-auto pb-6 select-none
+					className="overflow-x-auto pb-4 select-none
 						cursor-grab active:cursor-grabbing
 						[scrollbar-width:none] [-ms-overflow-style:none]
 						[&::-webkit-scrollbar]:hidden"
 				>
 					<div
-						className="relative w-max flex items-start gap-6 px-[46vw]"
+						className="relative flex w-max items-start gap-6 px-[calc(50vw-150px)]"
 						style={{ height: TRACK_H }}
 					>
-{/* Central tree-branch axis, drawn as you scroll */}
-					<motion.div
-						className="absolute left-0 w-full origin-left will-change-transform"
-						style={{
-							top: AXIS_Y - 32,
-							height: 64,
-							scaleX: axisScaleX,
-						}}
-					>
-						<TreeBranch />
-					</motion.div>
+						{/* Braided golden thread axis, drawn in when the timeline enters view */}
+						<div
+							className="pointer-events-none absolute left-0 w-full"
+							style={{
+								top: AXIS_Y - 32,
+								height: 64,
+							}}
+						>
+							<LoomBraid />
+						</div>
 						{TIMELINE_DATA.map((step, i) => (
 							<Milestone
 								key={step.id}
@@ -304,8 +612,8 @@ export default function HorizontalTimeline() {
 							/>
 						))}
 						<div
-							className="shrink-0 self-center pl-1 pr-8
-								text-sky-blue dark:text-sky-blue-light text-sm font-medium whitespace-nowrap"
+							className="shrink-0 self-center whitespace-nowrap pl-1 pr-8
+								text-sm font-medium text-loom-gold-deep dark:text-loom-gold-light"
 						>
 							<span className="inline-block animate-bounce">
 								&larr;&rarr;
@@ -313,13 +621,13 @@ export default function HorizontalTimeline() {
 						</div>
 					</div>
 				</div>
-				<p className="hidden lg:block text-center text-xs text-grey mt-3">
-					Grab &amp; drag, or scroll to follow the branches →
+				<p className="mt-3 text-center text-xs text-loom-muted">
+					Grab &amp; drag, or scroll to follow the golden threads →
 				</p>
 			</div>
 
-			{/* Mobile: alternating vertical timeline */}
-			<div className="lg:hidden px-6">
+			{/* Mobile: vertical golden thread timeline */}
+			<div className="px-1 sm:px-6 lg:hidden">
 				<VerticalTimeline />
 			</div>
 		</div>
@@ -327,26 +635,31 @@ export default function HorizontalTimeline() {
 }
 
 function VerticalTimeline() {
+	const rootRef = useRef<HTMLDivElement>(null)
+	useLoomReveal(rootRef)
+
 	return (
-		<div className="relative mx-auto max-w-md">
-			<motion.div
-				className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[3px]
-					rounded-full bg-gradient-to-b from-sky-blue-light via-sky-blue to-sky-blue-dark"
-				style={{ transformOrigin: "top" }}
-				initial={{ scaleY: 0 }}
-				whileInView={{ scaleY: 1 }}
-				viewport={{ once: true, margin: "-40px" }}
-				transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-			/>
-			<div className="space-y-12 py-2">
+		<div ref={rootRef} className="relative mx-auto max-w-md">
+			<div className="pointer-events-none absolute top-0 bottom-0 left-1/2 w-1 -translate-x-1/2">
+				<div
+					aria-hidden="true"
+					data-loom-thread
+					className="loom-thread-vertical h-full w-full rounded-full"
+					style={{
+						transformOrigin: "top",
+						transform: "scaleY(0)",
+					}}
+				/>
+			</div>
+			<div className="space-y-10 py-2">
 				{TIMELINE_DATA.map((step, i) => {
 					const isTop = step.variant === "top"
-					const tone: CapsuleTone = isTop ? "sky" : "sky-deep"
+					const tone: CapsuleTone = isTop ? "gold" : "gold-deep"
 					const delay = 0.2 + i * 0.15
 					return (
 						<motion.div
 							key={step.id}
-							className="relative px-2"
+							className="relative px-1"
 							initial={{ opacity: 0, y: 18 }}
 							whileInView={{ opacity: 1, y: 0 }}
 							viewport={{ once: true, margin: "-40px" }}
@@ -356,17 +669,15 @@ function VerticalTimeline() {
 								ease: [0.22, 1, 0.36, 1],
 							}}
 						>
-							{/* Node on the vertical axis */}
+							{/* Branches forking from the vertical trunk toward the card */}
+							<MobileBranchFork />
+							{/* Spool node on the vertical thread */}
 							<motion.span
 								className={cn(
-									"absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full",
-									"bg-gradient-to-br text-white font-bold flex items-center justify-center text-sm",
-									"ring-4 ring-card-bg dark:ring-card-bg shadow-lg z-10",
-									isTop
-										? "from-sky-blue to-sky-blue-light"
-										: "from-sky-blue-dark to-sky-blue",
+									"loom-node absolute top-0 left-1/2 z-10 flex h-11 w-11",
+									"-translate-x-1/2 items-center justify-center rounded-full",
+									"text-sm font-extrabold",
 								)}
-								style={{ top: 0 }}
 								initial={{ scale: 0 }}
 								whileInView={{ scale: 1 }}
 								viewport={{ once: true, margin: "-40px" }}
@@ -380,30 +691,23 @@ function VerticalTimeline() {
 								{step.stepNumber}
 							</motion.span>
 
-							<div className="pt-14">
+							<div className="relative z-10 pt-14">
 								<span
-									className="block text-center text-xs font-semibold uppercase
-									tracking-wider mb-3 text-sky-blue dark:text-sky-blue-light"
+									className="mb-3 block text-center text-[11px]
+									font-semibold uppercase leading-4 tracking-[0.22em]
+									text-loom-gold-deep dark:text-loom-gold-light"
 								>
 									{step.timeLabel}
 								</span>
-								<div
-									className="card-hover rounded-2xl border border-card-border/70
-									bg-card-bg/60 backdrop-blur-xl p-5"
-								>
-									<div className="flex justify-center mb-4">
+								<div className="loom-card rounded-2xl p-5">
+									<div className="mb-4 flex justify-center">
 										<TimelineCapsule
 											title={step.title}
 											iconName={step.iconName}
 											tone={tone}
 										/>
 									</div>
-									<div className="px-1">
-										<BulletList
-											points={step.points}
-											tone={tone}
-										/>
-									</div>
+									<BulletList points={step.points} />
 								</div>
 							</div>
 						</motion.div>
